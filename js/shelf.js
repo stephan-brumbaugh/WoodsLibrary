@@ -32,26 +32,36 @@ export function generatedCover(f, extraClass = '') {
 }
 
 /**
- * <img> that works down a list of sources (repo copy, Drive thumbnail, Drive image server),
- * retries Drive once after a pause (it throttles bursts), then falls back to a generated cover.
+ * Cover <img>. Tries the first source; if that fails, shows a generated cover straight away and keeps
+ * trying the other sources (repo copy, Drive thumbnail with one delayed retry since Drive throttles
+ * bursts, Drive image server) in the background, swapping the picture in if one loads.
  */
 export function coverImg(f, w = 400, extraClass = '') {
   const srcs = coverSources(f, w);
   if (!srcs.length) return generatedCover(f, extraClass);
-  let i = 0, retried = false;
   const img = el('img', { src: srcs[0], alt: f.title, loading: 'lazy', decoding: 'async', draggable: 'false', referrerpolicy: 'no-referrer', class: extraClass || null });
-  const onError = () => {
-    if (!retried && /google/.test(srcs[i])) {
-      retried = true;
-      setTimeout(() => { img.src = srcs[i] + (srcs[i].includes('?') ? '&' : '?') + 'r=1'; }, 1500 + Math.random() * 3000);
-      return;
-    }
-    if (++i < srcs.length) { retried = false; img.src = srcs[i]; return; }
-    img.removeEventListener('error', onError);
+  const attempts = [];
+  srcs.forEach((u, i) => {
+    if (i > 0) attempts.push({ u, wait: 0 });
+    if (/google/.test(u)) attempts.push({ u: u + (u.includes('?') ? '&' : '?') + 'r=1', wait: 1500 + Math.random() * 3000 });
+  });
+  img.addEventListener('error', () => {
+    const gen = generatedCover(f, extraClass);
     img.dispatchEvent(new Event('coverfail'));
-    img.replaceWith(generatedCover(f, extraClass));
-  };
-  img.addEventListener('error', onError);
+    img.replaceWith(gen);
+    const next = () => {
+      const a = attempts.shift();
+      if (!a) return;
+      setTimeout(() => {
+        const probe = new Image();
+        probe.referrerPolicy = 'no-referrer';
+        probe.onload = () => { if (!gen.isConnected) return; img.src = a.u; gen.dispatchEvent(new Event('coverok', { bubbles: true })); gen.replaceWith(img); };
+        probe.onerror = next;
+        probe.src = a.u;
+      }, a.wait);
+    };
+    next();
+  }, { once: true });
   return img;
 }
 
@@ -81,7 +91,10 @@ function coverEl(f) {
   if (!img.tagName || img.tagName !== 'IMG') c.classList.add('cover-gen');
   c.append(img);
   // If the image fails later and is swapped for a generated cover, keep the 2:3 box.
-  if (img.tagName === 'IMG') img.addEventListener('coverfail', () => c.classList.add('cover-gen'), { once: true });
+  if (img.tagName === 'IMG') {
+    img.addEventListener('coverfail', () => c.classList.add('cover-gen'));
+    c.addEventListener('coverok', () => c.classList.remove('cover-gen'));
+  }
   return c;
 }
 

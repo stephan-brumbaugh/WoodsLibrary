@@ -26,6 +26,7 @@ const INTERMEDIATE = /\b(table|desk|cabinet|bookcase|dresser|chest|bed|bunk|nigh
 export function topicKind(topic, source, file) {
   const t = String(topic).toLowerCase().replace(/[^a-z0-9& ]+/g, ' ').replace(/\s+/g, ' ').trim();
   if (!t || t.length < 3 || /^\d+$/.test(t) || COLUMN_RE.test(t)) return 'column';
+  if (file && (file.kind === 'manual' || file.kind === 'poster')) return 'other'; // reference material, not projects
   if (/individual plan|plan inside zip|archive project/i.test(source)) return 'project';
   if (file && file.kind === 'plan' && /asset filename|native document|word document/i.test(source)) return 'project';
   if (/\b(how to|techniques?|tips|basics|guide to|sharpen\w*|finishing|joinery|joints?|hardware|carving|construction|accessories|tools)\b/.test(t)) return 'technique';

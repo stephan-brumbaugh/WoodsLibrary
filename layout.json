@@ -410,7 +410,7 @@
     },
     {
      "kind": "label",
-     "text": "Issues 1–50"
+     "text": "Issues 1\u201350"
     },
     {
      "kind": "file",
@@ -617,7 +617,7 @@
     },
     {
      "kind": "label",
-     "text": "Issues 51–100"
+     "text": "Issues 51\u2013100"
     },
     {
      "kind": "file",
@@ -824,7 +824,7 @@
     },
     {
      "kind": "label",
-     "text": "Issues 101–150"
+     "text": "Issues 101\u2013150"
     },
     {
      "kind": "file",
@@ -1031,7 +1031,7 @@
     },
     {
      "kind": "label",
-     "text": "Issues 151–200"
+     "text": "Issues 151\u2013200"
     },
     {
      "kind": "file",
@@ -1238,7 +1238,7 @@
     },
     {
      "kind": "label",
-     "text": "Issues 201–220"
+     "text": "Issues 201\u2013220"
     },
     {
      "kind": "file",
@@ -1340,7 +1340,7 @@
    "items": [
     {
      "kind": "label",
-     "text": "1999–2004"
+     "text": "1999\u20132004"
     },
     {
      "kind": "file",
@@ -1487,7 +1487,7 @@
     },
     {
      "kind": "label",
-     "text": "2005–2010"
+     "text": "2005\u20132010"
     },
     {
      "kind": "file",
@@ -2034,6 +2034,35 @@
     {
      "kind": "file",
      "id": "1VfZww1_bYpZKGTpcYf51Pl7Ro9tJzOn4"
+    }
+   ]
+  },
+  {
+   "id": "manuals",
+   "title": "Tool Manuals",
+   "folder": "Woodworking/Manuals",
+   "theme": "green",
+   "display": "cover",
+   "description": "Owner's manuals for the shop's machines and power tools",
+   "items": [
+    {
+     "kind": "label",
+     "text": "Machine Manuals"
+    }
+   ]
+  },
+  {
+   "id": "posters",
+   "title": "Posters & Charts",
+   "folder": "Woodworking/Posters",
+   "theme": "birch",
+   "display": "cover",
+   "description": "Reference posters \u2014 print them for the shop wall",
+   "items": [
+    {
+     "kind": "decor",
+     "src": "decor/square.svg",
+     "size": "m"
     }
    ]
   },

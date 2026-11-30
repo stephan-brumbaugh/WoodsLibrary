@@ -15,7 +15,7 @@ export const state = {
 
 const $ = s => document.querySelector(s);
 const SKILLS = ['Beginner', 'Intermediate', 'Advanced'];
-const COLLECTIONS = { book: 'Books & guides', magazine: 'Magazines', plan: 'Plans', cnc: 'CNC files', other: 'Other' };
+const COLLECTIONS = { book: 'Books & guides', magazine: 'Magazines', plan: 'Plans', manual: 'Tool manuals', poster: 'Posters & charts', cnc: 'CNC files', other: 'Other' };
 
 /* ───────────── Boot ───────────── */
 async function boot() {

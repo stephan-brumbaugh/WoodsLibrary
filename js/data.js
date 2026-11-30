@@ -77,10 +77,12 @@ function hash(s) { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0)
 
 function kindOf(folder) {
   const f = folder.toLowerCase();
+  if (f.includes('/manuals')) return 'manual';
+  if (f.includes('/posters')) return 'poster';
   if (f.includes('/magazines')) return 'magazine';
   if (f.includes('purchased plans')) return 'plan';
   if (f.includes('cnc')) return 'cnc';
-  if (f.includes('books')) return 'book';
+  if (f.includes('books') || f.includes('textbooks')) return 'book';
   return 'other';
 }
 
@@ -105,6 +107,13 @@ export function describe(file) {
     if (last && nameLike) { parts.pop(); author = last.replace(/^by\s+/i, '').trim(); }
     title = parts.join(' – ');
     title = title.replace(/[_]+/g, ' ');
+  } else if (kind === 'poster' && (m = /^CWHI_([A-Za-z]{3})([A-Za-z]{3})(\d{2})_(.+)$/i.exec(base))) {
+    // Canadian Woodworking & Home Improvement posters, e.g. CWHI_OctNov17_drill-bit-poster
+    title = m[4].replace(/[_-]+/g, ' ').replace(/\bposter\b/i, '').replace(/routerbits/i, 'router bits').replace(/\s{2,}/g, ' ').trim();
+    title = title.charAt(0).toUpperCase() + title.slice(1);
+    author = `Canadian Woodworking, ${m[1]}/${m[2]} 20${m[3]}`;
+  } else if (kind === 'manual') {
+    title = base.replace(/[_]+/g, ' ').replace(/Chordless/g, 'Cordless').replace(/\s{2,}/g, ' ').trim();
   } else {
     title = base.replace(/[_]+/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/\s{2,}/g, ' ').trim();
   }
@@ -113,6 +122,8 @@ export function describe(file) {
   if (series === 'Fine Woodworking') { color = '#efe8da'; text = '#3b2a1a'; style = 'paper'; }
   else if (series === 'Popular Woodworking') { color = '#9c2f1f'; text = '#f6ead6'; style = 'paper'; }
   else if (kind === 'magazine') style = 'paper';
+  else if (kind === 'manual') { color = ['#f2c230', '#e8e2d4', '#1f1f1f', '#b8322a', '#2f5d8a'][h % 5]; text = color === '#f2c230' || color === '#e8e2d4' ? '#1d1a14' : '#f4efe6'; style = 'plain'; }
+  else if (kind === 'poster') { color = '#f4efe6'; text = '#2b2118'; style = 'plain'; }
   else if (kind === 'plan') { color = h % 2 ? '#24476b' : '#2d5a7b'; text = '#e8f0f7'; style = 'plain'; }
   else if (kind === 'cnc') { color = PALE[h % PALE.length]; text = '#2b2118'; style = 'plain'; }
   const pages = typeof file.pages === 'number' ? file.pages : 0;
