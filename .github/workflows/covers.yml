@@ -1,0 +1,68 @@
+name: Fetch covers
+
+# Saves a cover picture for each catalogue file into covers/ and commits it.
+# Run it from the Actions tab ("Run workflow"). It also runs every Monday to pick up new files.
+on:
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Redo every cover (not just missing ones)"
+        type: boolean
+        default: false
+      retry_failed:
+        description: "Try again for files that had no cover last time"
+        type: boolean
+        default: false
+  schedule:
+    - cron: "17 9 * * 1"
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: fetch-covers
+  cancel-in-progress: false
+
+jobs:
+  covers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install tools
+        run: pip install requests pymupdf pillow gdown
+
+      - name: Fetch covers
+        run: |
+          ARGS=""
+          if [ "${{ inputs.force }}" = "true" ]; then ARGS="$ARGS --force"; fi
+          if [ "${{ inputs.retry_failed }}" = "true" ]; then ARGS="$ARGS --retry-failed"; fi
+          python tools/fetch_covers.py $ARGS
+
+      - name: Commit new covers
+        id: commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add covers
+          if git diff --cached --quiet; then
+            echo "No new covers."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git commit -m "Update covers"
+            git push
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Republish the site
+        if: steps.commit.outputs.changed == 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds"
