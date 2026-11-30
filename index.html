@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Woodshop Library</title>
+  <meta name="description" content="Search the shop's woodworking magazines, books and plans by project, and browse them on the shelves.">
+  <link rel="icon" href="decor/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/shelf.css">
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body class="loading">
+  <header class="topbar">
+    <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">⚒</span><span id="brand-name">The Woodshop Library</span></a>
+    <nav id="case-nav" class="case-nav" aria-label="Bookcases"></nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1 id="hero-title">The Woodshop Library</h1>
+      <p class="tagline" id="tagline"></p>
+      <p class="stats" id="stats"></p>
+    </section>
+
+    <form id="finder" class="finder" role="search">
+      <label class="sr-only" for="q">Search projects and topics</label>
+      <input id="q" type="search" placeholder="Search projects — bookcase, dovetail, cutting board…" autocomplete="off">
+      <div class="finder-row">
+        <label>Skill <select id="f-skill"><option value="">Any level</option></select></label>
+        <label>In <select id="f-coll"><option value="">Everything</option></select></label>
+        <label class="chk"><input type="checkbox" id="f-hidecols" checked> Hide regular columns</label>
+        <button type="submit" class="btn">Search</button>
+        <button type="button" class="btn accent" id="surprise" title="Pick a random project that matches the Skill and In filters">🎲 Surprise me</button>
+        <div class="seg" id="view-seg" role="group" aria-label="Show books as">
+          <button type="button" data-view="arranged">As arranged</button>
+          <button type="button" data-view="spine">Spines</button>
+          <button type="button" data-view="cover">Covers</button>
+        </div>
+      </div>
+    </form>
+
+    <section id="results" class="results" hidden aria-live="polite"></section>
+
+    <div id="cases" class="cases"><p class="loading-note">Taking the books down off the shelf…</p></div>
+  </main>
+
+  <footer class="foot">
+    <p id="source-note"></p>
+    <p id="source-warn" class="warn"></p>
+    <p>Skill levels marked * are estimated from titles and haven’t been checked. Page numbers come from contents pages and may contain reading errors.</p>
+  </footer>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
