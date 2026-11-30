@@ -17,6 +17,9 @@ export const CONFIG = {
   // Cover images: Google Drive's thumbnail service (works for files shared "anyone with the link").
   // {id} and {w} are filled in. Set to '' to use generated covers only.
   coverUrl: 'https://drive.google.com/thumbnail?id={id}&sz=w{w}',
+  coverUrlAlt: 'https://lh3.googleusercontent.com/d/{id}=w{w}',
+  // Covers saved in the repository by the "Fetch covers" GitHub Action. These are tried first.
+  localCoversDir: 'covers/',
 
   // Files with these types are never shown on the shelves (still searchable if listed in searchHiddenTypes = false).
   hiddenTypes: ['DS_Store'],

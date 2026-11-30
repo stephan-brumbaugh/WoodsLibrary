@@ -13,6 +13,9 @@ No server and no build step. The site reads the catalogue Google Sheet directly 
 | `layout.json` | Your arrangement: bookcases, order, spine/cover, labels, decorations |
 | `data/catalogue.json` | Offline snapshot of the Sheet (599 files, 10,673 entries, Nov 30 2026) |
 | `decor/` | Decoration pictures. Add your own PNG/GIF/SVG here |
+| `covers/` | Cover pictures saved by the **Fetch covers** action (created on its first run) |
+| `.github/workflows/covers.yml` | The **Fetch covers** action |
+| `tools/fetch_covers.py` | The script that action runs |
 | `tools/build_snapshot.py` | Rebuilds `data/catalogue.json` from a downloaded copy of the Sheet |
 | `vendor/` | SortableJS (drag and drop for edit mode), MIT licence |
 
@@ -23,6 +26,16 @@ No server and no build step. The site reads the catalogue Google Sheet directly 
 3. **Upload the files.** In the new repo, click **Add file → Upload files**. Drag in *everything inside* the `woodshelf` folder: the files and the folders, not the folder itself. `index.html` must sit at the top level of the repo. Then click **Commit changes**.
 4. **Turn on Pages.** Go to **Settings → Pages**. Under *Build and deployment*, set **Source** to *Deploy from a branch*, **Branch** to `main`, and folder to `/ (root)`. Click **Save**.
 5. After a minute or two the site is at `https://stephan-brumbaugh.github.io/woodshop-library/`. The footer shows **"Catalogue read live from the Google Sheet."** when the live connection is working. If it says *snapshot*, the yellow line under it gives the reason.
+
+## Covers
+
+Asking Google Drive for ~600 thumbnails at once makes it refuse some of them, so the site keeps its own copies in `covers/`:
+
+1. Go to the repo's **Actions** tab. If asked, click **I understand my workflows, go ahead and enable them**.
+2. Click **Fetch covers** → **Run workflow** → **Run workflow**. The first run takes roughly 10–40 minutes.
+3. It commits the pictures to `covers/`, and the site uses them about a minute later. It runs again every Monday to pick up new files.
+
+For each file, it tries Drive's thumbnail first, then Drive's image server. If both fail, it downloads the file and draws its first page. Files it still can't get, such as the unreadable *Popular Woodworking No. 114*, are listed under `"failed"` in `covers/index.json`. Those keep the generated cover. To retry them, run the action with **Try again for files that had no cover last time** ticked.
 
 ## Arranging the shelves and adding decorations
 
@@ -71,6 +84,6 @@ The snapshot is only a fallback, so do this now and then:
 
 **Not yet tested:**
 
-- **The real Google endpoint and Drive cover thumbnails.** This sandbox can't reach Google, so neither was tested for real. If thumbnails don't load, books show a generated cover instead. Drive only serves a thumbnail when the file is shared "Anyone with the link".
+- **The Fetch covers action against real Google and GitHub.** It was tested only with simulated responses.
 - **Mixed column types.** Google's Sheet-reading service can drop the less common value type in a column, for example a few text page numbers in a column of numbers. If page numbers go missing live but appear with `?snapshot` added to the address, that's why.
 - **The Apps Script scanner.** It is still not authorized, and this site doesn't change that.

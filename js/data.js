@@ -127,11 +127,13 @@ export async function loadCatalogue() {
   const wantLive = CONFIG.dataMode === 'live' && !new URLSearchParams(location.search).has('snapshot');
   let snapshot = null;
   const snapP = loadSnapshot().catch(e => { console.warn(e); return null; });
+  const coversP = loadLocalCovers();
   if (wantLive) {
     try { raw = await loadLive(); source = 'live'; }
     catch (e) { warning = `Live catalogue unavailable (${e.message}). Showing the saved snapshot.`; console.warn(e); }
   }
   snapshot = await snapP;
+  await coversP;
   if (!raw) {
     if (!snapshot) throw new Error(`${warning ? warning + ' ' : ''}The snapshot could not be loaded either.`);
     raw = snapshot; source = 'snapshot';
@@ -172,8 +174,28 @@ export function norm(s) {
   return String(s || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[’']/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 }
 
-export function coverSrc(file, w = 400) {
-  if (file.coverOverride) return file.coverOverride;
-  if (!CONFIG.coverUrl || !/pdf|epub|jpg|png|mobi/i.test(file.type)) return '';
-  return CONFIG.coverUrl.replace('{id}', encodeURIComponent(file.id)).replace('{w}', w);
+/** Cover image addresses to try, best first. */
+export function coverSources(file, w = 400) {
+  if (file.coverOverride) return [file.coverOverride];
+  const out = [];
+  const local = LOCAL_COVERS.get(file.id);
+  if (local) out.push(`${CONFIG.localCoversDir}${local}`);
+  if (CONFIG.coverUrl && /pdf|epub|jpg|png|mobi/i.test(file.type)) {
+    out.push(CONFIG.coverUrl.replace('{id}', encodeURIComponent(file.id)).replace('{w}', w));
+    if (CONFIG.coverUrlAlt) out.push(CONFIG.coverUrlAlt.replace('{id}', encodeURIComponent(file.id)).replace('{w}', w));
+  }
+  return out;
+}
+
+/* Covers saved in the repository by the "Fetch covers" GitHub Action (covers/index.json). */
+const LOCAL_COVERS = new Map();
+export async function loadLocalCovers() {
+  if (!CONFIG.localCoversDir) return 0;
+  try {
+    const r = await fetch(`${CONFIG.localCoversDir}index.json`, { cache: 'no-cache' });
+    if (!r.ok) return 0;
+    const j = await r.json();
+    for (const [id, name] of Object.entries(j.covers || {})) LOCAL_COVERS.set(id, `${name}?v=${j.version || ''}`);
+  } catch (e) { console.warn('covers/index.json', e); }
+  return LOCAL_COVERS.size;
 }

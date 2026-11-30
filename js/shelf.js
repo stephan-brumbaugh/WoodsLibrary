@@ -1,5 +1,5 @@
 // Bookcase rendering, adapted from Ex Libris' shelf-render.js for catalogue files.
-import { coverSrc } from './data.js';
+import { coverSources } from './data.js';
 
 const REF_ROW = 250; // spine widths are in px at this row height
 
@@ -31,12 +31,27 @@ export function generatedCover(f, extraClass = '') {
       f.author ? el('div', { class: 'gc-author' }, f.author) : el('div', { class: 'gc-author' }, f.type || '')));
 }
 
-/** <img> that swaps itself for a generated cover if Drive has no thumbnail. */
+/**
+ * <img> that works down a list of sources (repo copy, Drive thumbnail, Drive image server),
+ * retries Drive once after a pause (it throttles bursts), then falls back to a generated cover.
+ */
 export function coverImg(f, w = 400, extraClass = '') {
-  const src = coverSrc(f, w);
-  if (!src) return generatedCover(f, extraClass);
-  const img = el('img', { src, alt: f.title, loading: 'lazy', decoding: 'async', draggable: 'false', referrerpolicy: 'no-referrer', class: extraClass || null });
-  img.addEventListener('error', () => img.replaceWith(generatedCover(f, extraClass)), { once: true });
+  const srcs = coverSources(f, w);
+  if (!srcs.length) return generatedCover(f, extraClass);
+  let i = 0, retried = false;
+  const img = el('img', { src: srcs[0], alt: f.title, loading: 'lazy', decoding: 'async', draggable: 'false', referrerpolicy: 'no-referrer', class: extraClass || null });
+  const onError = () => {
+    if (!retried && /google/.test(srcs[i])) {
+      retried = true;
+      setTimeout(() => { img.src = srcs[i] + (srcs[i].includes('?') ? '&' : '?') + 'r=1'; }, 1500 + Math.random() * 3000);
+      return;
+    }
+    if (++i < srcs.length) { retried = false; img.src = srcs[i]; return; }
+    img.removeEventListener('error', onError);
+    img.dispatchEvent(new Event('coverfail'));
+    img.replaceWith(generatedCover(f, extraClass));
+  };
+  img.addEventListener('error', onError);
   return img;
 }
 
@@ -66,7 +81,7 @@ function coverEl(f) {
   if (!img.tagName || img.tagName !== 'IMG') c.classList.add('cover-gen');
   c.append(img);
   // If the image fails later and is swapped for a generated cover, keep the 2:3 box.
-  if (img.tagName === 'IMG') img.addEventListener('error', () => c.classList.add('cover-gen'), { once: true });
+  if (img.tagName === 'IMG') img.addEventListener('coverfail', () => c.classList.add('cover-gen'), { once: true });
   return c;
 }
 
